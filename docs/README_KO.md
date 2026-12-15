@@ -1,20 +1,25 @@
-# Agent-Parkour Documentation
+# Agent-Parkour Documentation (한국어)
 
-이 디렉터리는 **Agent-Parkour Engine** (크로스 에이전트 프롬프트 컴파일러)의 설계, 아키텍처 및 기술 문서를 포함합니다.
+[English](README.md) | **[한국어](README_KO.md)**
+
+이 디렉터리는 **`agent-parkour`** (100% Read-Only, Zero-Cost 크로스 에이전트 AI 컨텍스트 린터 · 드리프트 가드 · Fix-Prompt 생성기)의 아키텍처, 스펙 검증 및 유지보수 문서를 포함합니다.
 
 ## 목차 (Table of Contents)
 
-### 1. 설계 및 아키텍처 (Design & Architecture)
-- [docs/design/agent-parkour-design-plan.md](design/agent-parkour-design-plan.md): 
-  - 핵심 용어 및 약어 해설 (SSOT, IR, AST, JIT, MDC, MCP, 3-Way Diff)
-  - 멀티 에이전트(Antigravity, Copilot, Claude Code, Cursor, Gemini CLI, Roo Code) 파편화 분석 및 SSOT 아키텍처
-  - 6대 핵심 엔티티(Instruction, Rule, Prompt, Workflow, Skill, Agent) 차원 변환 모델
-  - Universal Agent IR (UA-IR v1.0.0) 스키마 명세
-  - 컴파일러 파이프라인 (Parser $\rightarrow$ Context Budgeting & JIT Decomposer $\rightarrow$ Target Emitter)
-  - 3-Way Diff 기반 양방향 동기화 (Bi-directional Sync)
-  - CLI 명세 (`parkour init/convert/describe/prompt/audit`) 및 구현 로드맵
+### 1. 아키텍처 및 계획 (Architecture & Plans)
+- [docs/plan/context-upward-leveling-sync-plan.md](plan/context-upward-leveling-sync-plan.md):
+  - `cloud-barista/cm-beetle` 실측 27개 파일 드리프트 패턴 분석
+  - 100% Read-Only 린터 및 Fix-Prompt 아키텍처 (`parkour check` / `lint`, `parkour spec`, `parkour version`)
+  - 2026-12 오픈 표준(`AGENTS.md`, `.agents/skills/<name>/SKILL.md`, `.claude/rules/*.md`) 인식 모델
+  - Spec-as-Data (`specs/agents.yaml`) 및 일일 스펙 감시 자동화 (`spec-watch.yml`)
+- [docs/design/agent-parkour-design-plan_KO.md](design/agent-parkour-design-plan_KO.md):
+  - 초기 v1.0 설계 문서 (UA-IR 배경 및 멀티 에이전트 파편화 분석)
 
 ### 2. 유지보수 및 스펙 최신화 (Maintenance & Spec Evolution)
-- [docs/maintenance/SPEC_EVOLUTION_PROMPT.md](maintenance/SPEC_EVOLUTION_PROMPT.md):
-  - IDE/LLM 도구들의 경로, 확장자, 프론트매터 스키마 변경 시 `agent-parkour` 엔진을 체계적으로 업데이트하기 위한 **스펙 진화 프롬프트 템플릿 및 6단계 체크리스트**
-  - Google Antigravity 워크플로우: `.agents/workflows/update-agent-specs.md` (`/update-agent-specs`)
+- [docs/maintenance/SPEC_EVOLUTION_PROMPT_KO.md](maintenance/SPEC_EVOLUTION_PROMPT_KO.md):
+  - AI 도구 스펙 변경 시 `specs/agents.yaml`, `specs/watch-snapshot.json`, `pkg/parser/`, `pkg/checker/`를 업데이트하는 체크리스트 및 프롬프트 템플릿
+  - 에이전트 스킬: [`.agents/skills/update-agent-specs/SKILL.md`](../.agents/skills/update-agent-specs/SKILL.md) (`/update-agent-specs`)
+
+### 3. 스펙 검증 (Specification Verification)
+- [docs/references/cross-agent-spec-verification.md](references/cross-agent-spec-verification.md):
+  - Google Antigravity (`24,000` bytes / `20,000` tokens), GitHub Copilot, Claude Code (`<200`줄), Cursor AI 공식 스펙 및 2026-12 오픈 표준 호환 매트릭스 (`v2.0`)

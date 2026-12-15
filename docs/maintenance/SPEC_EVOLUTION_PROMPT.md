@@ -1,112 +1,59 @@
 # Agent Specification Evolution & Target Update Prompt
-**AI Prompt Guide for Updating Agent Specifications and Adding New Target Platforms**
+**AI Prompt Guide for Updating `specs/agents.yaml`, Parsers, Checkers, and Spec Verification**
 
-> This document is a **Spec Evolution Prompt** designed to be given to an AI agent (Antigravity, Claude, ChatGPT, etc.) whenever configuration directories, file extensions, frontmatter schemas, or token limit policies change across AI tools (Cursor, Google Antigravity, GitHub Copilot, Claude Code, etc.), or when a new AI tool is released, instructing it to safely and systematically update the `agent-parkour` codebase.
+> This document is a **Spec Evolution Prompt** designed to be given to an AI agent whenever configuration directories, file extensions, frontmatter schemas, syntax patterns, or budget limits change across AI coding tools, or when a new AI tool is added to `agent-parkour`.
 
 ---
 
 ## 📋 Copy-Paste Prompt Template
 
 ```markdown
-# Role: Senior Compiler & Toolchain Engineer for Agent-Parkour
+# Role: Senior Toolchain Engineer for Agent-Parkour
 
 ## Goal
-Update the `agent-parkour` codebase to support the latest specifications or new AI coding assistant environments.
+Update `agent-parkour` (a 100% Read-Only cross-agent AI context linter, drift guard, and fix-prompt generator) to match the latest AI coding assistant specifications.
 
 ## Target AI Tool / Specification Change
-- **Tool Name**: [e.g., Google Antigravity / GitHub Copilot / Claude Code / Cursor / Windsurf / Roo Code]
-- **Target Version / Year**: [e.g., 2026 / Latest]
+- **Tool Name**: [e.g., Google Antigravity / GitHub Copilot / Claude Code / Cursor]
+- **Target Version / Date**: [e.g., 2026-12]
 - **Changed / New Specifications**:
-  - Config Path: [e.g., .github/skills/<name>/SKILL.md]
-  - File Extension: [e.g., .instructions.md / .prompt.md / SKILL.md / .mdc]
-  - Frontmatter Schema: [e.g., applyTo: string | array, alwaysApply: bool, globs: [], description: string]
-  - Token / Character Limit: [e.g., 6,000 characters per file, 12,000 total]
-  - Activation Mode: [e.g., AlwaysOn | Glob | ModelDecision | OnDemand]
+  - Config Paths & Deprecated Paths:
+  - Frontmatter Schema:
+  - Byte / Line / Token Limits:
+  - Platform-Exclusive Syntax Patterns:
+  - Open Standard Compatibility (`AGENTS.md`, `.agents/skills/`):
 
 ---
 
 ## Systematic Execution Steps (Checklist)
 
-Please perform the update across the codebase following these exact 6 steps:
+### 1. Update Spec-as-Data (`specs/agents.yaml` & `specs/watch-snapshot.json`)
+- Update `spec_version` / `last_verified` and the target agent's `entities`, `deprecated_paths`, `limits`, `shared_standards`, `exclusive_syntax`, and `doc_urls` in `specs/agents.yaml`.
+- Refresh `specs/watch-snapshot.json` via `go run ./cmd/spec-watch --update-snapshot` (if doc URLs changed).
 
-### 1. Update Universal Agent IR (UA-IR) AST
-- Check `pkg/ir/types.go`.
-- If new entity types (e.g., Subagent, Hook), activation modes, or binding fields are introduced, update the `EntityType`, `ActivationMode`, or `UAMetadata` structs while maintaining backwards compatibility.
+### 2. Update Read-Only Parser (`pkg/parser/`)
+- Update `pkg/parser/<tool>.go` and `pkg/parser/workspace.go` if new directories, extensions, or frontmatter fields were introduced.
+- Keep `pkg/ir/types.go` clean and read-only.
 
-### 2. Update / Create Parser (`pkg/parser/`)
-- Modify or create `pkg/parser/<tool_name>.go`.
-- Ensure it parses the new directory structure, splits YAML frontmatter safely, and normalizes fields into standard `ir.UADocument` objects.
-- Handle fallback logic for previous versions (e.g. legacy `.agent/rules` vs `.agents/rules`).
+### 3. Update Linter Rules & Fix Prompt (`pkg/checker/` & `pkg/prompter/`)
+- Update `pkg/checker/checker.go` if schema validation, budget rules, or open-standard coverage logic changed.
+- Verify `pkg/prompter/prompter.go` surfaces the updated spec constraints from `specs/agents.yaml`.
 
-### 3. Update / Create Target Emitter (`pkg/emitter/`)
-- Modify or create `pkg/emitter/<tool_name>.go`.
-- Implement `Emit(docs []*ir.UADocument) ([]string, error)` to generate clean Markdown files with the exact target frontmatter and formatting.
-- Ensure `SanitizeFileName()` and `RenderMarkdownWithTitle()` are used to avoid duplicate headings.
+### 4. Update Verification Docs & Fixtures
+- Update `docs/references/cross-agent-spec-verification.md` with official vendor citations.
+- Update or add test cases in `pkg/parser/parser_test.go`, `pkg/checker/checker_test.go`, and `test/fixtures/`.
 
-### 4. Register in Engine & CLI (`pkg/engine/` & `cmd/parkour/`)
-- Update `pkg/engine/engine.go`: Register the tool name in `ParseSource()` and `EmitTarget()`.
-- Update `cmd/parkour/main.go`: Add the tool name to CLI flag descriptions (`--from`, `--to`).
-
-### 5. Add / Update Test Fixture & Verification (`test/`)
-- Create or update test fixtures in `test/fixtures/<tool_name>/`.
-- Add an automated test function in `test/` (e.g. `Test<ToolName>Conversion`).
-- Run `go test -v ./...` and ensure all tests pass in <0.01s.
-
-### 6. Synchronize Documentation
-- Update `docs/design/agent-parkour-design-plan.md` (Mapping Matrix & Target Specs).
-- Update `README.md` & `README_KO.md` (Supported Agents & Mapping Table).
-- Run `make build && make test` to ensure zero compilation errors.
+### 5. Verify
+- Run `go test -v ./...`
+- Run `make build && ./bin/parkour check --strict .`
+- Run `./bin/parkour check test/fixtures/cm-beetle-multi` and `./bin/parkour check --strict test/fixtures/clean-standards`
 
 ---
 
-## Official Documentation & Reference Sources
-When updating or adding support, cross-reference the official specifications below:
-- **Google Antigravity**: https://cloud.google.com/gemini/docs/codeassist
-- **GitHub Copilot**: https://docs.github.com/en/copilot
-- **Claude Code**: https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview
-- **Cursor AI**: https://docs.cursor.com/context/rules-for-ai
-- **Windsurf Rules**: https://docs.codeium.com/windsurf/memories
-- **Roo Code / Cline**: https://docs.roocode.com
+## Official Reference Sources
+- **Google Antigravity**: https://antigravity.google/docs/rules.md , https://antigravity.google/docs/skills.md , https://antigravity.google/llms.txt
+- **GitHub Copilot**: https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot
+- **Claude Code**: https://code.claude.com/docs/en/memory , https://code.claude.com/docs/en/skills , https://code.claude.com/docs/en/sub-agents
+- **Cursor AI**: https://docs.cursor.com/context/rules-for-ai , https://docs.cursor.com/context/skills
+- **Agent Skills Open Standard**: https://agentskills.io
 ```
-
----
-
-## 🛠️ Tool-Specific Reference Tracker & Watch Points
-
-| Tool | Current Standard Path | Key Watch Points & Evolution Signals |
-| :--- | :--- | :--- |
-| **Google Antigravity** | `.agents/rules/*.md`<br>`.agents/workflows/*.md`<br>`.agents/skills/*/SKILL.md` | • JIT Skill metadata YAML field extensions<br>• Workflows slash command parameter specs |
-| **GitHub Copilot** | `.github/copilot-instructions.md`<br>`.github/instructions/*.md`<br>`.github/prompts/*.md`<br>`.github/skills/*/SKILL.md` | • `applyTo` YAML array (`- ui/**`) syntax<br>• Official Agent Skills (`.github/skills/`) open standard |
-| **Claude Code** | `./CLAUDE.md`<br>`.claude/skills/*/SKILL.md` | • Directory cascading lookup priority<br>• Subagent definition and MCP binding schemas |
-| **Cursor AI** | `.cursor/rules/*.mdc` | • Potential migration from `.mdc` to `.md`<br>• New fields beyond `alwaysApply`, `globs`, and `description` |
-| **Windsurf (Codeium)**| `.windsurfrules`<br>`.codeium/rules/` | • Global / workspace rule specifications<br>• Cascade agent instruction schema |
-| **Roo Code / Cline** | `.roomodes`<br>`.clinerules` | • JSON/YAML Custom Modes schema updates<br>• Allowed tools binding formats |
-
----
-
-## 🌐 Official Documentation Links
-
-Always verify against the latest official documentation when updating parsers or emitters:
-
-1. **Google Antigravity / Gemini Code Assist**:
-   - [Google Cloud Gemini Code Assist Documentation](https://cloud.google.com/gemini/docs/codeassist)
-   - Antigravity IDE Custom Agents, Rules & Workflows Specification
-
-2. **GitHub Copilot**:
-   - [GitHub Copilot Custom Instructions Guide](https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot)
-   - [GitHub Copilot Prompt Files & Skills](https://docs.github.com/en/copilot)
-
-3. **Claude Code (Anthropic)**:
-   - [Claude Code Overview & Tooling](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview)
-   - [Claude Code Memory & CLAUDE.md Guide](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/memory)
-
-4. **Cursor AI**:
-   - [Cursor Rules Official Documentation](https://docs.cursor.com/context/rules-for-ai)
-   - [Cursor System Overview & Context](https://docs.cursor.com/)
-
-5. **Windsurf (Codeium)**:
-   - [Windsurf Rules & AI Context Guide](https://docs.codeium.com/windsurf/memories)
-
-6. **Roo Code / Cline**:
-   - [Roo Code Official Documentation](https://docs.roocode.com)
-   - [Roo Code Custom Modes (.roomodes) Guide](https://github.com/RooVetGit/Roo-Code)

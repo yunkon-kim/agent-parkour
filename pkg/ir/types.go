@@ -1,20 +1,18 @@
 package ir
 
-import "gopkg.in/yaml.v3"
-
-// EntityType represents the 6 core dimensions of AI instructions
+// EntityType represents the core dimensions of AI context documents.
 type EntityType string
 
 const (
+	TypeInstruction EntityType = "Instruction"
 	TypeRule        EntityType = "Rule"
 	TypeSkill       EntityType = "Skill"
 	TypeWorkflow    EntityType = "Workflow"
-	TypeInstruction EntityType = "Instruction"
 	TypePrompt      EntityType = "Prompt"
 	TypeAgent       EntityType = "Agent"
 )
 
-// ActivationMode defines how and when the instruction is activated into context
+// ActivationMode defines how and when an instruction is activated into context.
 type ActivationMode string
 
 const (
@@ -25,100 +23,65 @@ const (
 	ModeManualMention ActivationMode = "ManualMention"
 )
 
-// DecomposeStrategy defines the strategy when context budget is exceeded
-type DecomposeStrategy string
-
-const (
-	StrategyJITSkill  DecomposeStrategy = "JIT_Skill"
-	StrategyTruncate  DecomposeStrategy = "Truncate"
-	StrategySplitGlob DecomposeStrategy = "Split_Glob"
-)
-
-// UAMetadata represents standard YAML metadata for an instruction
+// UAMetadata represents normalized metadata for an AI context document.
 type UAMetadata struct {
-	ID          string     `yaml:"id"`
-	Type        EntityType `yaml:"type"`
-	Name        string     `yaml:"name"`
-	Description string     `yaml:"description,omitempty"`
-	Version     string     `yaml:"version,omitempty"`
-	Author      string     `yaml:"author,omitempty"`
-	Tags        []string   `yaml:"tags,omitempty"`
+	ID          string     `yaml:"id" json:"id"`
+	TopicID     string     `yaml:"topic_id,omitempty" json:"topic_id,omitempty"`
+	Platform    string     `yaml:"platform" json:"platform"`
+	Type        EntityType `yaml:"type" json:"type"`
+	Name        string     `yaml:"name" json:"name"`
+	Description string     `yaml:"description,omitempty" json:"description,omitempty"`
+	Tags        []string   `yaml:"tags,omitempty" json:"tags,omitempty"`
 }
 
-// Activation controls condition-based loading into context
+// Activation controls condition-based loading into context.
 type Activation struct {
-	Mode         ActivationMode `yaml:"mode"`
-	Globs        []string       `yaml:"globs,omitempty"`
-	ExcludeGlobs []string       `yaml:"exclude_globs,omitempty"`
-	Triggers     []string       `yaml:"triggers,omitempty"`
-	SlashCommand string         `yaml:"slash_command,omitempty"`
+	Mode         ActivationMode `yaml:"mode" json:"mode"`
+	Trigger      string         `yaml:"trigger,omitempty" json:"trigger,omitempty"`
+	AlwaysApply  *bool          `yaml:"always_apply,omitempty" json:"always_apply,omitempty"`
+	Globs        []string       `yaml:"globs,omitempty" json:"globs,omitempty"`
+	ExcludeAgent []string       `yaml:"exclude_agent,omitempty" json:"exclude_agent,omitempty"`
+	SlashCommand string         `yaml:"slash_command,omitempty" json:"slash_command,omitempty"`
 }
 
-// ContextBudget defines token and character limits
-type ContextBudget struct {
-	Priority          string            `yaml:"priority,omitempty"` // Critical, High, Medium, Low
-	MaxTokens         int               `yaml:"max_tokens,omitempty"`
-	MaxCharacters     int               `yaml:"max_characters,omitempty"`
-	DecomposeStrategy DecomposeStrategy `yaml:"decompose_strategy,omitempty"`
-}
-
-// Bindings contains tool and MCP bindings
-type Bindings struct {
-	AllowedTools   []string `yaml:"allowed_tools,omitempty"`
-	MCPServers     []string `yaml:"mcp_servers,omitempty"`
-	SubagentParent string   `yaml:"subagent_parent,omitempty"`
-}
-
-// Payload contains the Markdown content body
+// Payload contains raw and normalized Markdown content plus metrics.
 type Payload struct {
-	MarkdownBody string `yaml:"markdown_body"`
-	RawSource    string `yaml:"-"`
+	MarkdownBody         string                 `yaml:"markdown_body" json:"markdown_body"`
+	RawSource            string                 `yaml:"-" json:"-"`
+	RelativePath         string                 `yaml:"relative_path" json:"relative_path"`
+	RawContent           string                 `yaml:"-" json:"-"`
+	HasFrontmatter       bool                   `yaml:"has_frontmatter" json:"has_frontmatter"`
+	Frontmatter          map[string]interface{} `yaml:"-" json:"-"`
+	FrontmatterErr       string                 `yaml:"frontmatter_err,omitempty" json:"frontmatter_err,omitempty"`
+	FrontmatterLineCount int                    `yaml:"-" json:"-"`
+	LineCount            int                    `yaml:"line_count" json:"line_count"`
+	ByteCount            int                    `yaml:"byte_count" json:"byte_count"`
+	CharCount            int                    `yaml:"char_count" json:"char_count"`
+	TokenCount           int                    `yaml:"token_count" json:"token_count"`
 }
 
-// UADocument represents a single Universal Agent IR AST Node
+// UADocument represents a single Read-Only parsed AI context document.
 type UADocument struct {
-	UAVersion     string        `yaml:"ua_version"`
-	Metadata      UAMetadata    `yaml:"metadata"`
-	Activation    Activation    `yaml:"activation"`
-	ContextBudget ContextBudget `yaml:"context_budget,omitempty"`
-	Bindings      Bindings      `yaml:"bindings,omitempty"`
-	Payload       Payload       `yaml:"payload"`
+	Metadata         UAMetadata `yaml:"metadata" json:"metadata"`
+	Activation       Activation `yaml:"activation" json:"activation"`
+	Payload          Payload    `yaml:"payload" json:"payload"`
+	IsDeprecated     bool       `yaml:"is_deprecated,omitempty" json:"is_deprecated,omitempty"`
+	IsSharedStandard bool       `yaml:"is_shared_standard,omitempty" json:"is_shared_standard,omitempty"`
+	IsPlatformOnly   bool       `yaml:"is_platform_only,omitempty" json:"is_platform_only,omitempty"`
+	ImportsAgentsMD  bool       `yaml:"imports_agents_md,omitempty" json:"imports_agents_md,omitempty"`
 }
 
-// ProjectManifest contains all UADocuments parsed from a project (SSOT)
-type ProjectManifest struct {
-	Name        string        `yaml:"name"`
-	Version     string        `yaml:"version"`
-	Description string        `yaml:"description,omitempty"`
-	Documents   []*UADocument `yaml:"documents"`
-}
-
-// NewDocument creates a new UADocument with defaults
-func NewDocument(id string, entityType EntityType, name string) *UADocument {
+// NewDocument creates a new UADocument with sensible defaults.
+func NewDocument(id, platform string, entityType EntityType, name string) *UADocument {
 	return &UADocument{
-		UAVersion: "1.0.0",
 		Metadata: UAMetadata{
-			ID:   id,
-			Type: entityType,
-			Name: name,
+			ID:       id,
+			Platform: platform,
+			Type:     entityType,
+			Name:     name,
 		},
 		Activation: Activation{
 			Mode: ModeAlwaysOn,
 		},
-		ContextBudget: ContextBudget{
-			Priority:          "High",
-			MaxTokens:         400,
-			MaxCharacters:     1800,
-			DecomposeStrategy: StrategyJITSkill,
-		},
 	}
-}
-
-// ToYAML serializes UADocument into YAML
-func (d *UADocument) ToYAML() (string, error) {
-	bytes, err := yaml.Marshal(d)
-	if err != nil {
-		return "", err
-	}
-	return string(bytes), nil
 }

@@ -1,0 +1,60 @@
+{
+  "spec_version": "2.0",
+  "last_verified": "2026-12-14",
+  "sources": [
+    {
+      "agent": "antigravity",
+      "url": "https://antigravity.google/docs/rules.md",
+      "sha256": "778250287355d434821373e8818e4bea0fe127cb4359431b0798b6140e08b7ee",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "antigravity",
+      "url": "https://antigravity.google/docs/skills.md",
+      "sha256": "373b3d4c46e2b2933b0761798a28c9b9f04a4422e2594ca5ccb8952cf337cbad",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "antigravity",
+      "url": "https://antigravity.google/llms.txt",
+      "sha256": "39a77d070d375b19e0b8faedb3ff837e976955f9c9d111e582fd5291ec6de3da",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "copilot",
+      "url": "https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot",
+      "sha256": "a1c3c9c37e7987addf8e76b83bfeec5bd050b6250c50a241d561b079b3650b75",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "claude",
+      "url": "https://code.claude.com/docs/en/memory",
+      "sha256": "7214af99c214223c34b16e0f44dab710b749002d5255250bfc41b70d353cedfd",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "claude",
+      "url": "https://code.claude.com/docs/en/skills",
+      "sha256": "5ea7353f5a9ca87c10acee41bc26f50029db65930c9af64123150839509abf09",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "claude",
+      "url": "https://code.claude.com/docs/en/sub-agents",
+      "sha256": "93829fc6cc189994bb0da92d4ffafca19f3eaea58580fa6da488bc38488feacb",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "cursor",
+      "url": "https://docs.cursor.com/context/rules-for-ai",
+      "sha256": "b64f84d9c6d5724a36a65f60ef848af8a3f8a2841779053f08aedb3d07ace6d6",
+      "checked_at": "2026-12-14T07:08:38Z"
+    },
+    {
+      "agent": "cursor",
+      "url": "https://docs.cursor.com/context/skills",
+      "sha256": "b64f84d9c6d5724a36a65f60ef848af8a3f8a2841779053f08aedb3d07ace6d6",
+      "checked_at": "2026-12-14T07:08:38Z"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Run unit & golden tests
+        run: go test -v ./...
+
+      - name: Build binary
+        run: make build
+
+      - name: Dogfood parkour check
+        run: ./bin/parkour check --strict .

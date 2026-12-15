@@ -43,16 +43,15 @@ else
   chmod +x "${INSTALL_DIR}/${BINARY}"
 fi
 
-# Create symlinks for 'pk', 'agent-parkour', and legacy 'thop'
+# Create symlinks for 'pk' and 'agent-parkour'
 ln -sf "${INSTALL_DIR}/${BINARY}" "${INSTALL_DIR}/${ALIAS}"
 ln -sf "${INSTALL_DIR}/${BINARY}" "${INSTALL_DIR}/agent-parkour"
-ln -sf "${INSTALL_DIR}/${BINARY}" "${INSTALL_DIR}/thop"
 
 echo ""
 echo "✅ agent-parkour installed successfully to ${INSTALL_DIR}!"
 echo "   • Main binary  : ${INSTALL_DIR}/parkour"
 echo "   • Fast alias   : ${INSTALL_DIR}/pk"
-echo "   • Legacy alias : ${INSTALL_DIR}/thop"
+echo "   • Full alias   : ${INSTALL_DIR}/agent-parkour"
 echo ""
 echo "👉 Try running:"
 echo "   parkour --help"

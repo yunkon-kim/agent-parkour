@@ -1,0 +1,175 @@
+spec_version: "2.0"
+last_verified: "2026-12-14"
+
+agents:
+  - id: antigravity
+    name: Google Antigravity
+    root_dir: .agents/
+    description: Google Antigravity workspace rules, AGENTS.md, and progressive SKILL.md packages.
+    doc_urls:
+      - https://antigravity.google/docs/rules.md
+      - https://antigravity.google/docs/skills.md
+      - https://antigravity.google/llms.txt
+    shared_standards:
+      agents_md: true
+      agents_skills_dir: true
+    entities:
+      - type: Instruction
+        location: "AGENTS.md / GEMINI.md / .agents/AGENTS.md"
+        syntax: "Plain Markdown (frontmatter optional)"
+        trigger_mode: "Always-On (hierarchical CWD-to-root)"
+        description: "Baseline project instructions loaded for the directory scope."
+      - type: Rule
+        location: ".agents/rules/*.md"
+        syntax: "YAML Frontmatter: trigger (always_on | glob | model_decision | manual), globs, description"
+        trigger_mode: "trigger field"
+        description: "Modular coding constraints capped at 24,000 bytes per file."
+      - type: Skill
+        location: ".agents/skills/<name>/SKILL.md"
+        syntax: "YAML Frontmatter: name, description + scripts/, references/, examples/, resources/"
+        trigger_mode: "On-Demand / Slash Command (/<name>)"
+        description: "Progressive disclosure workflows and runbooks."
+    deprecated_paths:
+      - ".agents/workflows/*.md"
+      - ".agent/**"
+    limits:
+      max_rule_bytes: 24000
+      max_always_on_tokens: 20000
+      max_description_chars: 250
+      max_skill_lines: 500
+      max_skill_tokens: 5000
+    exclusive_syntax:
+      - pattern: "// turbo"
+        description: "Antigravity-only one-click bash execution annotation"
+
+  - id: copilot
+    name: GitHub Copilot
+    root_dir: .github/
+    description: GitHub Copilot repository instructions, path-scoped instructions, Agent Skills, and custom agents.
+    doc_urls:
+      - https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot
+    shared_standards:
+      agents_md: true
+      agents_skills_dir: true
+    entities:
+      - type: Instruction
+        location: ".github/copilot-instructions.md (or root AGENTS.md)"
+        syntax: "Plain Markdown"
+        trigger_mode: "Always-On"
+        description: "Repository-wide instructions included in Copilot requests."
+      - type: Rule
+        location: ".github/instructions/*.instructions.md"
+        syntax: "YAML Frontmatter: applyTo (comma-separated string or YAML array), description, excludeAgent"
+        trigger_mode: "File Pattern (applyTo)"
+        description: "Path-scoped coding instructions."
+      - type: Skill
+        location: ".github/skills/<name>/SKILL.md (also reads .agents/skills/ & .claude/skills/)"
+        syntax: "YAML Frontmatter: name, description, user-invocable"
+        trigger_mode: "On-Demand / Slash Command (/<name>)"
+        description: "GA Agent Skills progressive disclosure packages."
+      - type: Agent
+        location: ".github/agents/*.agent.md"
+        syntax: "YAML Frontmatter: name, description, tools, model"
+        trigger_mode: "Custom Agent (@agent)"
+        description: "Custom Copilot agent personas."
+    deprecated_paths:
+      - ".github/prompts/*.prompt.md"
+    limits:
+      max_rule_bytes: 24000
+      max_skill_lines: 500
+      max_skill_tokens: 5000
+    exclusive_syntax:
+      - pattern: "${input:"
+        description: "Copilot-only prompt input variable placeholder"
+      - pattern: "@workspace"
+        description: "Copilot-only VS Code workspace chat participant"
+      - pattern: "get_changed_files"
+        description: "Copilot-only VS Code tool name"
+      - pattern: "run_in_terminal"
+        description: "Copilot-only VS Code tool name"
+      - pattern: "argument-hint:"
+        description: "Copilot-only .prompt.md frontmatter field"
+      - pattern: "model:"
+        description: "Copilot prompt/agent model binding (outside .agent.md / .claude/agents/)"
+
+  - id: claude
+    name: Anthropic Claude Code
+    root_dir: .claude/
+    description: Anthropic Claude Code CLI CLAUDE.md, path-scoped .claude/rules/, .claude/skills/, and .claude/agents/.
+    doc_urls:
+      - https://code.claude.com/docs/en/memory
+      - https://code.claude.com/docs/en/skills
+      - https://code.claude.com/docs/en/sub-agents
+    shared_standards:
+      agents_md: false
+      agents_skills_dir: false
+    entities:
+      - type: Instruction
+        location: "CLAUDE.md (supports @AGENTS.md import)"
+        syntax: "Concise Markdown (< 200 lines recommended)"
+        trigger_mode: "Always-On"
+        description: "Core project commands, architecture, and conventions."
+      - type: Rule
+        location: ".claude/rules/*.md"
+        syntax: "YAML Frontmatter: paths (YAML array or comma-separated globs; omit for always-on)"
+        trigger_mode: "Path-Scoped (paths) or Always-On"
+        description: "Modular rules loaded conditionally when matching files are touched."
+      - type: Skill
+        location: ".claude/skills/<name>/SKILL.md"
+        syntax: "YAML Frontmatter: name (<=64 chars [a-z0-9-]), description (<=1024 chars), allowed-tools, disable-model-invocation, user-invocable, context"
+        trigger_mode: "On-Demand / Slash Command (/<name>)"
+        description: "Progressive disclosure skill packages (Claude does NOT natively read .agents/skills/)."
+      - type: Agent
+        location: ".claude/agents/*.md"
+        syntax: "YAML Frontmatter: name, description, tools, model"
+        trigger_mode: "Subagent Delegation"
+        description: "Specialized subagent personas."
+    deprecated_paths:
+      - ".claude/commands/*.md"
+    limits:
+      max_root_lines: 200
+      max_skill_lines: 500
+      max_skill_tokens: 5000
+      max_description_chars: 1024
+    exclusive_syntax: []
+
+  - id: cursor
+    name: Cursor AI
+    root_dir: .cursor/
+    description: Cursor AI MDC rules, AGENTS.md support, and Agent Skills.
+    doc_urls:
+      - https://docs.cursor.com/context/rules-for-ai
+      - https://docs.cursor.com/context/skills
+    shared_standards:
+      agents_md: true
+      agents_skills_dir: true
+    entities:
+      - type: Instruction
+        location: "AGENTS.md (or .cursor/rules/*.mdc with alwaysApply: true)"
+        syntax: "Plain Markdown or MDC Frontmatter"
+        trigger_mode: "Always-On"
+        description: "Global workspace instructions."
+      - type: Rule
+        location: ".cursor/rules/*.mdc"
+        syntax: "YAML Frontmatter: description, globs, alwaysApply (omit globs for Agent Requested)"
+        trigger_mode: "Always | Auto-Attached | Agent Requested | Manual"
+        description: "Contextual MDC rules (< 6,000 chars recommended)."
+      - type: Skill
+        location: ".cursor/skills/<name>/SKILL.md (also reads .agents/skills/)"
+        syntax: "YAML Frontmatter: name, description, disable-model-invocation"
+        trigger_mode: "On-Demand / Slash Command (/<name>)"
+        description: "Agent Skills progressive disclosure packages."
+    deprecated_paths:
+      - ".cursorrules"
+    limits:
+      max_rule_chars: 6000
+      max_rule_lines: 500
+      max_skill_lines: 500
+      max_skill_tokens: 5000
+    exclusive_syntax:
+      - pattern: "@rule"
+        description: "Cursor-only rule mention syntax"
+      - pattern: "@folder"
+        description: "Cursor-only folder context mention syntax"
+      - pattern: "@docs"
+        description: "Cursor-only documentation mention syntax"

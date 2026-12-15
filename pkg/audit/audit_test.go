@@ -22,10 +22,10 @@ func TestEstimateTokens(t *testing.T) {
 }
 
 func TestAuditDocuments(t *testing.T) {
-	doc1 := ir.NewDocument("small-rule", ir.TypeRule, "Small Rule")
+	doc1 := ir.NewDocument("small-rule", "antigravity", ir.TypeRule, "Small Rule")
 	doc1.Payload.MarkdownBody = "This is a small rule."
 
-	doc2 := ir.NewDocument("huge-rule", ir.TypeRule, "Huge Rule")
+	doc2 := ir.NewDocument("huge-rule", "antigravity", ir.TypeRule, "Huge Rule")
 	// Make a long string with repeated sentences > 400 tokens (~3000 chars)
 	doc2.Payload.MarkdownBody = strings.Repeat("This is a detailed and long guideline rule containing many tokens and instructions for the agent. ", 50)
 

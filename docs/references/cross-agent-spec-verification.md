@@ -1,14 +1,14 @@
 # Cross-Agent Specification & Constraint Verification Report
 
-> **Document Version**: 1.1  
-> **Last Verified**: 2026-09-03  
-> **Subject**: Verification of AI Assistant Constraints, Syntax, Directory Specifications, and Cognitive Rules in `agent-parkour`
+> **Document Version**: 2.0  
+> **Last Verified**: 2026-12-14  
+> **Subject**: Verification of AI Assistant Constraints, Syntax, Directory Specifications, and Open Standards in `agent-parkour`
 
 ---
 
 ## 1. Overview & Purpose
 
-This document provides official references, UI metric proofs, and vendor documentation citations for the specifications, constraints, and cognitive rules implemented in `agent-parkour` (`pk describe`, `pk convert`, and `pk prompt`).
+This document provides official vendor references, context-budget limits, frontmatter schemas, and cross-agent open-standard mappings implemented in `agent-parkour` (`specs/agents.yaml`, `pkg/parser/`, `pkg/checker/`, and `pkg/prompter/`).
 
 ---
 
@@ -16,67 +16,80 @@ This document provides official references, UI metric proofs, and vendor documen
 
 ### 2.1 Google Antigravity (Google DeepMind / Gemini)
 
-| Specification / Constraint | Verified Value & Behavior | Reference Source | Verification Method |
-| :--- | :--- | :--- | :--- |
-| **Frontmatter Description Limit** | **$\le 250$ characters (Hard UI Limit)** | Antigravity IDE Workflow/Rule Editor | Visual Editor Counter (`93/250`) |
-| **Content Body Length Limit** | **$\le 12,000$ characters (Hard UI Limit)** | Antigravity IDE Content Editor | Visual Editor Counter (`10595/12000`) |
-| **Recommended Token Density** | Rules: $< 1,800$ chars ($\sim 400$ tokens)<br>Workflows: $< 3,500$ chars ($\sim 700$ tokens) | Context window turn-0 budget guideline | `pkg/audit` & `pkg/refiner` |
-| **One-Click Command Execution** | **`// turbo`** annotation immediately above bash command blocks | Antigravity IDE Automation Spec | Antigravity Workflow Engine |
-| **Progressive Disclosure Architecture** | Only `name` and `description` injected on turn-0; full content loaded on demand | [agy-customizations](file:///home/ubuntu/.gemini/antigravity-ide/builtin/skills/agy-customizations/SKILL.md#L78-L88) | Antigravity Skill System |
-| **Customization Locations** | Root `AGENTS.md` (or `.agents/AGENTS.md`, `GEMINI.md`), `.agents/rules/*.md`, `.agents/workflows/*.md`, `.agents/skills/<name>/SKILL.md`, `~/.gemini/config/` | [agy-customizations](file:///home/ubuntu/.gemini/antigravity-ide/builtin/skills/agy-customizations/SKILL.md#L35-L54) | Customization Discovery System |
-| **Native Markdown Formatting** | GitHub Alerts (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`) & `[file](file:///path)` links | Antigravity Artifact Specification | Antigravity IDE Rendering Engine |
+| Specification / Constraint | Verified Value & Behavior | Reference Source |
+| :--- | :--- | :--- |
+| **Global / Directory Rules** | Root `AGENTS.md` / `GEMINI.md` (CWD-to-root hierarchical walk) or `.agents/AGENTS.md` (plain Markdown, frontmatter optional) | [Antigravity Rules](https://antigravity.google/docs/rules.md) |
+| **Path-Scoped Rules** | `.agents/rules/*.md` (YAML frontmatter required; `.agents/rules.json` for explicit registration) | [Antigravity Rules](https://antigravity.google/docs/rules.md) |
+| **Rule Frontmatter Schema** | `trigger: always_on \| glob \| model_decision \| manual`<br>`globs: "<pattern>, ..."` (comma-separated string or array for `glob`)<br>`description: "<summary>"` (required for `model_decision`) | [Antigravity Rules](https://antigravity.google/docs/rules.md) |
+| **Per-File Rule Cap** | **$\le 24\text{ KB}$ (`24,000` bytes)** after `@[label](path)` expansion; truncated on line boundaries | [Antigravity Rules](https://antigravity.google/docs/rules.md) |
+| **Aggregate Rules Budget** | **`20,000` tokens** shared across always-on and global rules (`defaultRulesBudget`); over-budget rules demoted to file path pointers | [Antigravity Rules](https://antigravity.google/docs/rules.md) |
+| **Agent Skills** | `.agents/skills/<name>/SKILL.md` (`name`, `description` required; `scripts/`, `references/`, `examples/`, `resources/`; `.agents/skills.json`) | [Antigravity Skills](https://antigravity.google/docs/skills.md) |
+| **Description Density Guideline** | `description` $\le 250$ chars recommended for clean turn-0 skill/rule indexing | Context budget best practice |
+| **One-Click Command Execution** | `// turbo` annotation immediately above bash command blocks (Antigravity-exclusive) | Antigravity IDE Automation |
+| **Deprecated Formats** | `.agents/workflows/*.md` and legacy `.agent/` (migrated to `.agents/skills/<name>/SKILL.md`) | [Antigravity Sitemap](https://antigravity.google/llms.txt) |
 
 ---
 
-### 2.2 Cursor AI (Anysphere)
+### 2.2 GitHub Copilot (GitHub / Microsoft)
 
-| Specification / Constraint | Verified Value & Behavior | Reference Source | Verification Method |
-| :--- | :--- | :--- | :--- |
-| **Modern Rule Format** | **`.cursor/rules/*.mdc`** with YAML Frontmatter | [Cursor AI Rules Documentation](https://docs.cursor.com/context/rules-for-ai) | Official Vendor Docs |
-| **MDC Frontmatter Schema** | `description: <string>` ($\le 200$ chars)<br>`globs: ["<pattern>"]`<br>`alwaysApply: <boolean>` | [Cursor Rules Schema](https://docs.cursor.com/context/rules-for-ai#frontmatter) | Official Schema Spec |
-| **Legacy Rules Format** | Root **`.cursorrules`** (single plaintext file) | [Cursor Legacy Rules](https://docs.cursor.com/context/rules-for-ai#cursorrules) | Official Docs & Engine Parser |
-| **Context Referencing Syntax** | **`@file`**, **`@rule`**, **`@folder`**, **`@docs`**, **`@git`** | [Cursor Context Symbols](https://docs.cursor.com/context/@-symbols) | Official Cursor Syntax |
-| **Recommended Size** | $< 6,000$ characters ($\sim 500$ lines) to maintain attention density | Cursor Prompt Context Guidelines | Official Best Practices |
-
----
-
-### 2.3 Claude Code (Anthropic)
-
-| Specification / Constraint | Verified Value & Behavior | Reference Source | Verification Method |
-| :--- | :--- | :--- | :--- |
-| **Instruction SSOT** | Root **`CLAUDE.md`** & hierarchical sub-directory `CLAUDE.md` files | [Anthropic Claude Code Memory](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/memory) | Official Vendor Docs |
-| **Line Budget Constraint** | **Strictly $< 200$ lines** total (injected on every turn) | [Claude Code Best Practices](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview) | Official Anthropic Guidance |
-| **Required Sections** | Build/Lint/Test runnable CLI commands, Architecture, Coding Style | [CLAUDE.md Format Guide](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/memory#claudemd-structure) | Official Claude CLI Spec |
-| **Workflows** | **`.claude/workflows/*.md`** invoked via `/<command>` | [Claude Code Workflows](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/overview) | Official Claude CLI Spec |
-| **Sub-Agent Skills** | **`.claude/skills/<name>/SKILL.md`** for modular on-demand procedures | [Claude Code Sub-agent Architecture](https://docs.anthropic.com/en/docs/agents-and-tools/claude-code/subagents) | Official Claude Tooling Spec |
+| Specification / Constraint | Verified Value & Behavior | Reference Source |
+| :--- | :--- | :--- |
+| **Repository Instructions** | `.github/copilot-instructions.md` + **native root/subdirectory `AGENTS.md`** (also recognizes `CLAUDE.md` / `GEMINI.md` fallback) | [GitHub Copilot Custom Instructions](https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot) |
+| **Path-Scoped Rules** | `.github/instructions/*.instructions.md` with YAML frontmatter | [GitHub Copilot Scoped Instructions](https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot#scoped-instructions) |
+| **Instruction Frontmatter** | `applyTo` (**comma-separated string OR YAML array** of globs), `description`, `excludeAgent` | [GitHub Copilot Docs](https://docs.github.com/en/copilot) |
+| **Agent Skills (GA Standard)** | `.github/skills/<name>/SKILL.md` + **native discovery of `.agents/skills/` and `.claude/skills/`** | [GitHub Copilot Agent Skills](https://docs.github.com/en/copilot) |
+| **Custom Agent Personas** | `.github/agents/*.agent.md` with `@agent` invocation and tool/model bindings | [GitHub Copilot Custom Agents](https://docs.github.com/en/copilot/customizing-copilot/creating-custom-agents) |
+| **Deprecated / Legacy Prompts** | `.github/prompts/*.prompt.md` (`${input:...}`, `model:`, `argument-hint:`) transitioning to `.github/skills/` | [GitHub Copilot Docs](https://docs.github.com/en/copilot) |
 
 ---
 
-### 2.4 GitHub Copilot (GitHub / Microsoft)
+### 2.3 Anthropic Claude Code
 
-| Specification / Constraint | Verified Value & Behavior | Reference Source | Verification Method |
-| :--- | :--- | :--- | :--- |
-| **Repository Instructions** | **`.github/copilot-instructions.md`** | [GitHub Copilot Custom Instructions](https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot) | Official GitHub Docs |
-| **Targeted Rules** | **`.github/instructions/*.instructions.md`** with **`applyTo`** (string or YAML array) | [GitHub Copilot Scoped Instructions](https://docs.github.com/en/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot#scoped-instructions) | Official GitHub Docs |
-| **Custom Prompts** | **`.github/prompts/*.prompt.md`** with `${input}`, `${selection}`, `/command` | [GitHub Copilot Custom Prompts](https://docs.github.com/en/copilot/customizing-copilot/creating-custom-prompts) | Official GitHub Docs |
-| **Agent Skills** | **`.github/skills/<name>/SKILL.md`** for JIT progressive disclosure skills | [GitHub Copilot Agent Skills](https://docs.github.com/en/copilot) | Official GitHub Docs & Open Standard |
-| **Custom Agent Personas** | **`.github/agents/*.agent.md`** with `@agent` invocation and tool bindings | [GitHub Copilot Agent Mode](https://docs.github.com/en/copilot/customizing-copilot/creating-custom-agents) | Official GitHub Docs |
-
----
-
-## 3. Cognitive & Behavioral Model Verification
-
-### 3.1 Elimination of Conversational Fluff & Roleplay Preamble
-- **Observation**: Legacy prompt templates frequently started with `## Role\n You are an expert Git commit writer specializing in...`.
-- **Finding**: Modern coding agents (Antigravity, Cursor, Claude Code) inject instructions into system/context memory rather than conversational turn prompts. Roleplay preambles waste valuable context window tokens and delay instruction adherence.
-- **Verification Result**: `agent-parkour prompt` strips roleplay preambles and structures actionable numbered steps directly.
-
-### 3.2 One-Click Execution (`// turbo`)
-- **Observation**: Antigravity detects `// turbo` annotations above shell commands to render one-click execute buttons in the IDE UI.
-- **Verification Result**: `pkg/refiner/templates.go` automatically instructs LLMs to place `// turbo` above commands like `git diff --cached`, `go test ./...`, and `npm test`.
+| Specification / Constraint | Verified Value & Behavior | Reference Source |
+| :--- | :--- | :--- |
+| **Instruction SSOT** | Root & hierarchical `CLAUDE.md` (`@AGENTS.md` import supported; falls back to `AGENTS.md` when `CLAUDE.md` is absent) | [Claude Code Memory](https://code.claude.com/docs/en/memory) |
+| **Root Line & Memory Budget** | `CLAUDE.md` **$< 200$ lines** recommended (loaded every turn); auto-memory `MEMORY.md` capped at 200 lines / 25 KB | [Claude Code Memory](https://code.claude.com/docs/en/memory) |
+| **Path-Scoped Rules** | **`.claude/rules/*.md`** with `paths:` YAML array or comma-separated globs (no frontmatter = always loaded) | [Claude Code Memory](https://code.claude.com/docs/en/memory) |
+| **Agent Skills** | **`.claude/skills/<name>/SKILL.md`** (`name` $\le 64$ chars `[a-z0-9-]`, `description` $\le 1,024$ chars, `allowed-tools`; extensions: `disable-model-invocation`, `user-invocable`, `context: fork`). **Note**: Claude Code does NOT natively read `.agents/skills/` | [Claude Code Skills](https://code.claude.com/docs/en/skills) |
+| **Skill Size Guideline** | `SKILL.md` body $< 500$ lines / $< 5,000$ tokens; offload bulk docs to `references/` | [Claude Code Skills](https://code.claude.com/docs/en/skills) |
+| **Custom Subagents** | **`.claude/agents/*.md`** (`tools`, `model`, `description`) | [Claude Code Subagents](https://code.claude.com/docs/en/sub-agents) |
+| **Deprecated / Merged** | `.claude/commands/*.md` merged into `.claude/skills/<name>/SKILL.md` | [Claude Code Skills](https://code.claude.com/docs/en/skills) |
 
 ---
 
-## 4. Conclusion & Audit Status
+### 2.4 Cursor AI (Anysphere)
 
-All specifications, directory mappings, hard UI character limits (250 chars / 12,000 chars), Frontmatter schemas, and refinement templates implemented across `agent-parkour` (`pkg/describer`, `pkg/parser`, `pkg/emitter`, `pkg/refiner`) are **100% verified and synchronized with official vendor documentation and live IDE environments**.
+| Specification / Constraint | Verified Value & Behavior | Reference Source |
+| :--- | :--- | :--- |
+| **Global Instructions** | Root/subdirectory **`AGENTS.md`** (`CLAUDE.md` compatible), or `.cursor/rules/*.mdc` with `alwaysApply: true` | [Cursor Rules Docs](https://docs.cursor.com/context/rules-for-ai) |
+| **Modern Rule Format** | `.cursor/rules/*.mdc` with YAML Frontmatter (plain `.md` files in `.cursor/rules/` are ignored) | [Cursor Rules Docs](https://docs.cursor.com/context/rules-for-ai) |
+| **MDC Frontmatter Schema** | `description: <string>`<br>`globs: <string or array>`<br>`alwaysApply: <boolean>`<br>4 modes: Always (`alwaysApply: true`), Auto-Attached (`globs` set), Agent Requested (`alwaysApply: false`, `description` set, **`globs` MUST be omitted**), Manual | [Cursor Rules Schema](https://docs.cursor.com/context/rules-for-ai#frontmatter) |
+| **Agent Skills** | `.cursor/skills/<name>/SKILL.md` + **native discovery of `.agents/skills/`** (and `.claude/skills/` compat) | [Cursor Skills Docs](https://docs.cursor.com/context/skills) |
+| **Recommended Size** | $< 6,000$ characters ($\sim 500$ lines) per rule file | Cursor Best Practices |
+| **Context Referencing Syntax** | `@file`, `@rule`, `@folder`, `@docs`, `@git` (Cursor-exclusive) | [Cursor Context Symbols](https://docs.cursor.com/context/@-symbols) |
+| **Deprecated Format** | Root `.cursorrules` | [Cursor Legacy Rules](https://docs.cursor.com/context/rules-for-ai#cursorrules) |
+
+---
+
+### 2.5 Cross-Agent Open Standards Matrix
+
+| Open Standard | Antigravity | GitHub Copilot | Cursor AI | Claude Code | Implication for `agent-parkour` |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Root `AGENTS.md`** | Native | Native | Native | Fallback / `@AGENTS.md` | Root `AGENTS.md` satisfies Antigravity, Copilot, Cursor; Claude requires `CLAUDE.md` (or `@AGENTS.md` wrapper) |
+| **`.agents/skills/<name>/SKILL.md`** ([agentskills.io](https://agentskills.io)) | Native | Native | Native | Not native (needs `.claude/skills/`) | `.agents/skills/` satisfies Antigravity, Copilot, Cursor; Claude requires `.claude/skills/<name>/SKILL.md` |
+| **Path-Scoped Rules** | `.agents/rules/*.md` (`trigger:`, `globs:`) | `.github/instructions/*.instructions.md` (`applyTo:`) | `.cursor/rules/*.mdc` (`globs:`, `alwaysApply:`) | `.claude/rules/*.md` (`paths:`) | **Non-portable across all 4 platforms** — must exist and stay aligned per active agent |
+
+---
+
+## 3. Platform-Exclusive Syntax & Hygiene Rules
+
+To prevent cross-agent syntax leakage (`SYNTAX_LEAK`), `agent-parkour` enforces strict platform ownership:
+- **Antigravity-only**: `// turbo` (must never appear in `.claude/`, `.github/`, or `.cursor/`).
+- **Copilot-only**: `${input:...}`, `@workspace`, `get_changed_files`, `run_in_terminal`, prompt frontmatter `model:` / `argument-hint:` (must never appear in `.agents/`, `.claude/`, or `.cursor/`).
+- **Cursor-only**: `@rule`, `@folder`, `@docs` (must never appear in `.agents/`, `.github/`, or `.claude/`).
+
+---
+
+## 4. Verification Status
+
+All specifications, path conventions, byte/line/token budgets, frontmatter schemas, and open-standard compatibility rules are verified as of **2026-12-14** and embedded into the binary via `specs/agents.yaml`.
